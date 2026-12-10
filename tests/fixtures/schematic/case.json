@@ -1,0 +1,22 @@
+{
+  "case_id": "diag-schematic",
+  "workorder": "editable_relationship_schematic",
+  "output_contract": ["diagram", "nodes", "edges", "layout", "render", "validation", "sources"],
+  "diagram": {
+    "title": "讲稿驱动的板书重建（LDBR）数据流",
+    "kind": "schematic",
+    "nodes": [
+      {"id": "video", "label": "课堂录播视频", "color": 0, "order": 0},
+      {"id": "asr", "label": "语音分段（静音 0.8 s）", "color": 1, "group": "预处理"},
+      {"id": "ink", "label": "笔迹聚类（邻接 12 px）", "color": 1, "group": "预处理"},
+      {"id": "align", "label": "讲解段 ↔ 板书簇最大匹配", "color": 2},
+      {"id": "board", "label": "重建板书（按讲解顺序）", "color": 3},
+      {"id": "eval", "label": "对齐准确率 91.3%", "color": 4, "kind": "note"}
+    ],
+    "edges": [
+      ["video", "asr"], ["video", "ink"], ["asr", "align", "时间重叠"],
+      ["ink", "align", "空间邻接"], ["align", "board"], ["board", "eval", "实测"]
+    ],
+    "notes": ["箭头表示数据流向，非因果关系；虚线框为预处理阶段。"]
+  }
+}
