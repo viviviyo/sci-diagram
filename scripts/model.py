@@ -77,6 +77,9 @@ def _entities(sent: str) -> tuple[str, str, str] | None:
     left, right = sent[:i], sent[i + len(v):]
     left = re.sub(r"^[^，。；：]{0,6}[，。；：]", "", left).strip(" ，。；：")
     right = re.split(r"[。；，,]", right)[0].strip(" ，。；：")
+    # 「不依赖」「未激活」这类否定式不画成边：方向会反过来，宁可留白
+    if left.rstrip().endswith(("不", "未", "无", "非")):
+        return None
     if 2 <= D.vwidth(left) <= 28 and 2 <= D.vwidth(right) <= 28:
         return left, v, right
     return None
@@ -115,7 +118,7 @@ def from_text(doc) -> D.Diagram:
             for lbl in (a, b):
                 if lbl not in seen:
                     d.nodes.append(_node(nid(lbl), lbl, order=len(d.nodes),
-                                         evidence={"line": ln.no, "quote": ln.text[:80]}))
+                                         evidence={"line": ln.no, "quote": ln.text}))
             d.edges.append(D.Edge(nid(a), nid(b), v, order=len(d.edges)))
         d.notes = ["箭头示原文所述关系；未标注的关联不作推断。"]
         return d
